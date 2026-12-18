@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>کلر پوپ گیم</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f0f8ff; padding: 20px; }
+        #game-area { position: relative; width: 100%; max-width: 500px; height: 400px; background: white; margin: 20px auto; border-radius: 10px; overflow: hidden; border: 2px solid #ccc; }
+        .bubble { position: absolute; width: 50px; height: 50px; border-radius: 50%; cursor: pointer; }
+        #score, #timer, #level { font-size: 20px; font-weight: bold; margin: 10px; }
+    </style>
+</head>
+<body>
+    <h1>کلر پوپ!</h1>
+    <div>لیول: <span id="level">1</span> | اسکور: <span id="score">0</span></div>
+    <div>ٹائمر: <span id="timer">15</span> سیکنڈ</div>
+    <div id="game-area"></div>
+
+    <script>
+        let score = 0;
+        let level = 1;
+        let timeLeft = 15;
+        let targetColor = 'red';
+        let gameActive = true;
+
+        const colors = ['red', 'blue', 'green', 'yellow', 'purple'];
+        const gameArea = document.getElementById('game-area');
+        const scoreEl = document.getElementById('score');
+        const timerEl = document.getElementById('timer');
+        const levelEl = document.getElementById('level');
+
+        function spawnBubble() {
+            if (!gameActive) return;
+
+            const bubble = document.createElement('div');
+            bubble.classList.add('bubble');
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            bubble.style.backgroundColor = color;
+            bubble.dataset.color = color;
+
+            // Random positions
+            const x = Math.random() * (gameArea.clientWidth - 50);
+            const y = Math.random() * (gameArea.clientHeight - 50);
+            bubble.style.left = x + 'px';
+            bubble.style.top = y + 'px';
+
+            bubble.addEventListener('click', () => {
+                if (!gameActive) return;
+                if (bubble.dataset.color === targetColor) {
+                    score += 10;
+                    scoreEl.textContent = score;
+                    bubble.remove();
+                    
+                    // Level up condition
+                    if (score >= level * 30) {
+                        level++;
+                        levelEl.textContent = level;
+                        timeLeft = 15; // Reset timer for next level
+                    }
+                } else {
+                    score = Math.max(0, score - 5);
+                    scoreEl.textContent = score;
+                }
+            });
+
+            gameArea.appendChild(bubble);
+
+            // Remove unclicked bubble after 2 seconds
+            setTimeout(() => {
+                if (bubble.parentElement) bubble.remove();
+            }, 2000);
+        }
+
+        const timer = setInterval(() => {
+            if (!gameActive) return;
+            timeLeft--;
+            timerEl.textContent = timeLeft;
+
+            if (timeLeft <= 0) {
+                gameActive = false;
+                clearInterval(timer);
+                clearInterval(bubbleSpawner);
+                alert('گیم ختم! آپ کا اسکور: ' + score);
+            }
+        }, 1000);
+
+        const bubbleSpawner = setInterval(spawnBubble, 1000);
+    </script>
+</body>
+</html>
